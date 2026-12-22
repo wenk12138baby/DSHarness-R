@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 启动窗口的固定底色（S2）。
+         **浅色写死**，不跟随系统深浅 —— 用户决定「启动窗口固定浅色」，
+         一闪而过的启动窗口用白闪比黑闪可接受。
+         深色系统下也用同一个值（不要在 values-night 里换成深色）。 -->
+    <color name="launch_window_background">#FFFFFFFF</color>
+
+    <!-- Android 12+ 系统启动画面（android.window.SplashScreen）里图标背后的那块颜色
+         （windowSplashScreenBackground）。启动过程不需要图标（见 drawable/launch_icon_none.xml），
+         所以与窗口底色同值，保证系统 splash 与随后的窗口是同一块白。 -->
+    <color name="launch_window_splash_background">#FFFFFFFF</color>
+</resources>

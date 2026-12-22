@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 启动窗口（S1，浅色系统 & Android 8–11）。
+         固定浅色（= launch_background 的 @android:color/white），**不用**
+         ?android:colorBackground —— 后者在深色系统下是黑色，会闪一下黑屏。
+         12+ 的**系统 splash** 另见 values-v31/styles.xml（那个才是真机仍闪黑的原因）。 -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <!-- Show a splash screen on the activity. Automatically removed when
+             the Flutter engine draws its first frame -->
+        <item name="android:windowBackground">@drawable/launch_background</item>
+        <!-- S2：把 colorBackground 也钉成浅色。部分 ROM 在 windowBackground 解析失败时
+             会用 windowBackgroundFallback → ?attr/colorBackground 兜底；父主题
+             Theme.Light 的该值是 @color/background_light（浅灰），与启动底色不一致。 -->
+        <item name="android:colorBackground">@color/launch_window_background</item>
+    </style>
+    <!-- Theme applied to the Android Window as soon as the process has started.
+         This theme determines the color of the Android Window while your
+         Flutter UI initializes, as well as behind your Flutter UI while its
+         running.
+
+         This Theme is only used starting with V2 of Flutter's Android embedding. -->
+    <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <!-- 原来是 ?android:colorBackground：深色系统下解析成黑色，正是
+             「打开后闪黑屏」的原生层真凶。改为与 LaunchTheme 同样的固定浅色，
+             保证从进程启动到 Flutter 首帧之间窗口底色始终是浅色。
+             深色模式下的取舍见报告：启动窗口一闪而过，白闪比黑闪可接受。 -->
+        <item name="android:windowBackground">@drawable/launch_background</item>
+        <item name="android:colorBackground">@color/launch_window_background</item>
+    </style>
+</resources>

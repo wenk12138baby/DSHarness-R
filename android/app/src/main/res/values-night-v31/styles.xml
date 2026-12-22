@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- ═══ Android 12+ 且系统处于深色模式 ═══════════════════════════════
+     *
+     * 这里**不是**把启动画面改成深色 —— 用户已决定「启动窗口固定浅色」。
+     * 这个目录存在的理由：values-night/ 按 uiMode 命中、values-v31/ 按 API 版本命中，
+     * 两者是**不同限定符**，同时满足时资源系统会分别合并；只给 values-night 定义
+     * 而不给 night-v31，会让 12+ 深色系统下的 splash 属性依赖「从 values-night
+     * 继承 + 从 values-v31 继承」的合并结果，容易漏项。
+     * 显式给一份与 values-v31 完全相同的定义，保证：
+     *   深色系统 + API 31+ == 浅色系统 + API 31+ == 固定浅色，不留继承缺口。
+     *
+     * 父主题用 Theme.Black.NoTitleBar 与 values-night/styles.xml 对齐
+     * （否则 isLightTheme 会在深浅切换时跳变）；窗口底色仍写死浅色。
+     *
+     * 根因详见 values-v31/styles.xml 顶部注释。 -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowSplashScreenBackground">@color/launch_window_splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/launch_icon_none</item>
+        <item name="android:windowBackground">@color/launch_window_background</item>
+        <item name="android:colorBackground">@color/launch_window_background</item>
+    </style>
+
+    <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">@color/launch_window_background</item>
+        <item name="android:colorBackground">@color/launch_window_background</item>
+    </style>
+</resources>

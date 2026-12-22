@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 深色系统下的原生窗口主题（S1）：只改父主题（保证窗口装饰/系统栏语义正确），
+         底色仍用 @drawable/launch_background 的固定浅色。
+         不跟随系统 → 不会有「深色下一闪黑」。取舍见报告。
+         12+ 深色系统另见 values-night-v31/styles.xml。 -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <!-- Show a splash screen on the activity. Automatically removed when
+             the Flutter engine draws its first frame -->
+        <item name="android:windowBackground">@drawable/launch_background</item>
+        <!-- S2：Theme.Black 基类里 colorBackground = @color/black，必须显式覆盖。
+             否则任何走 windowBackgroundFallback → ?attr/colorBackground 的路径
+             都会在深色系统下露出纯黑。 -->
+        <item name="android:colorBackground">@color/launch_window_background</item>
+    </style>
+    <!-- Theme applied to the Android Window as soon as the process has started.
+         This theme determines the color of the Android Window while your
+         Flutter UI initializes, as well as behind your Flutter UI while its
+         running.
+
+         This Theme is only used starting with V2 of Flutter's Android embedding. -->
+    <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <!-- 与 values/styles.xml 同步：不再用 ?android:colorBackground
+             （深色系统下 = 黑色，是闪黑屏的原生层根因之一）。 -->
+        <item name="android:windowBackground">@drawable/launch_background</item>
+        <item name="android:colorBackground">@color/launch_window_background</item>
+    </style>
+</resources>

@@ -1,0 +1,164 @@
+name: deepseek_harness_r
+description: "DS Harness R — 远程访问 DSH 的原生安卓客户端"
+# The following line prevents the package from being accidentally published to
+# pub.dev using `flutter pub publish`. This is preferred for private packages.
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+
+# 版本号起点 0.1.0（用户 2026-11-27 确认，表示未达正式）。
+# 0.1.1：主机连接自动识别 + 五字段表单，修复 0.1.0 的 403（网关 dsh-access 门禁）。
+# 0.1.2：聊天页补 safe-area（上不侵状态栏、下不侵导航栏）；抽屉左滑触发区 20dp → 屏宽 40%。
+# 0.1.3：侧边栏 13 条决策改版（宽度 78% / 通知态三色 / 账号栏 / 下方插件区）；
+#        修「新建会话导致聊天页一直刷新」（去 onPageReady 的 force、轮询等待行、
+#        单次 reload 兜底、用户一碰即停）。
+# 0.1.4+5 侧边栏按官方参考图改版：品牌行 deepseek+HARNESS、新会话描边按钮、搜索框移至工作区标题行、
+#        工具区 5 行平铺可跳转、去下方插件区、账号行三点；修新建会话不跳转（模拟点击官方按钮）、
+#        修遮罩不跟随抽屉。
+# 0.1.5+6 侧边栏收尾：恢复大 R 角且遮罩适配、工具区文字全黑、未安装插件提示、统一白底黑字提示条、
+#        品牌行防截断、取消全部选中态、左上角官方图标改弹原生抽屉、空会话跟随官方丢弃、
+#        系统返回三层（收抽屉/关面板/退出）。
+# 0.1.6+7 侧边栏 v4：左上角官方图标回退隐藏、工具区不再判定直接跳转（buildPanelOpenScript
+#        四级降级+多语言别名）、品牌行 Deepseek + 官方紧贴间距、账号三点改跳设置、
+#        空会话按官方 tree.ts 规则隐藏（非删除）。
+# 0.1.7+8 设置页首页按定版图重做（两态账号卡片/4 分组/10 官方 SVG 图标转 Dart Path/
+#        二级入口留空/退出登录）；引导页按钮放大 50dp；进聊天页闪黑屏铺 4 层 bgPrimary；
+#        侧边栏整体同比例放大 1.125x；设置页背景跟随主题。
+# 0.1.8+9 关于页按定版预览站重做（主图标/三段版本号/行式信息卡）、App 正式改名 DS Harness R、
+#        版本号改为 package_info_plus 运行时读取（删 kAppVersion 写死值）、applicationId 不变。
+# 0.1.9+10 冷启动黑屏根治（Android 12+ SplashScreen values-v31）；设置页 10 行全部接线
+#        （账号/远程主机/关于/系统权限占位/官方分区视觉欺骗/第三方插件二级菜单）；
+#        四页按预览站重做视效 + 账号卡连接状态行 + 远程主机页重做 + 启动开关；
+#        底部弹层放大 25%；侧边栏行字重 400。
+# 0.1.10+11 连接后加载聊天页前的黑屏根治（WebView 背景写死深色）；
+#        主机设置 5 项打不开根治（open 脚本选择器不唯一误点子智能体列表，改 aria-keyshortcuts
+#        唯一锚点 + 校验面板 + 退出清场）；设置页底色 #FBFBFC 卡片纯白；行高 60/72；
+#        所有提示改底部弹层单例；取消卡内分隔线（账号卡保留）；编辑主机页标签外置 + hint 文案；
+#        第三方插件页重排；侧边栏字重 w300；二级页转场 360ms。
+# 0.1.11+12 主机设置改方案 C：进原生二级页转圈加载（整屏不透明 bgLayer2），摘走设置路由让 WebView
+#        可见解除渲染节流，就绪后透明露出面板，失败页内重试；去 ModalBarrier/Scaffold 命中玻璃板；
+#        新增诊断日志 diag.dart + tool/adb-log.sh（25+ 处、脱敏）；侧边栏品牌行换官方字标
+#        （HarnessWordmark 迁 lib/shell）；侧栏字重 w350；设置页底色 #F1F2F5；
+#        编辑主机页五字段合并一卡 + 默认主机单独一卡。
+# 0.1.12+13 修真机「主机设置打不开」根因：ConnectionStateNotifier 在 Riverpod flush 期改
+#        provider 抛 "Tried to modify a provider while the widget tree was building"
+#        （debug 包 logcat 实锤，app_connection.dart:105），state 迁移统一走 _apply+microtask；
+#        app_shell 5 处 ref.listen 回调的 provider 写入同样推迟（_defer）；加 diag conn 日志。
+# build number 每次出包递增；Android 的 versionCode 取自这里。
+# 0.1.13+14 关于页新增「下载日志」：diag() 落盘私有目录（队列串行/脱敏/轮转最近3份），
+#          FlutterError.onError + runZonedGuarded 把框架/异步异常写进日志；
+#          MainActivity MethodChannel 经 MediaStore 导出到 Download/DSHR/（免权限），
+#          底部弹层确认后保存并提示路径。
+# 0.1.14+15 修「主机设置打不开」 finale：真机日志确认 clicked=true 但 panelNotMounted；
+#          根因为侧栏 display:none !important 压过 reveal 的 inline 样式致 WebView 116
+#          不派发 .click() 到 React。改用 !important 临时样式露出按钮 + 跳过 aria-expanded=true
+#          的其它 dialog 触发器 + JS 回报 match/rect/expanded/panelNow 诊断串 + cleanup 清临时样式。
+# 0.1.15+16 主机设置打不开：真机日志确认手机上无独立设置按钮（settings.launcher 被账号菜单占用），
+#          点 triggerRow 按钮只弹账号菜单。改用官方 settings.open 快捷键 code=Comma+ctrl+alt
+#          合成 KeyboardEvent（分发器不检查 isTrusted），绕开找按钮/隐藏侧栏全链路；
+#          navCell 点击直达分区保持。802 测试通过。
+# 0.1.16+17 诊断版：快捷键打开设置仍失败，open JS 回报 navigator.platform /
+#          documentElement.dataset.platform / runtime / 事件 defaultPrevented /
+#          页面 aria-keyshortcuts 绑定提示，用于定位 linux 平台无 settings.open 绑定。
+# 0.1.17+18 主机设置打不开：真机日志确认安卓 WebView 判为 web:linux，
+#          官方 settings.open 只有 web:macos/windows 默认绑定，linux 下 binding=null
+#          命令不注册、快捷键被静默丢弃。改走真实 UI 两步：点账号菜单 trigger
+#          （aria-haspopup=menu）→ 点菜单项「设置」（role=menuitem）触发 openSettings；
+#          open() 三步时序 + 诊断回报。802 测试通过。
+# 0.1.18+19 修主机设置打不开的最后一环：真机日志显示 evaluateJavascript 返回串
+#          被包成 JSON 引号（"clicked label=账号菜单"），open() 的 startsWith('clicked')
+#          被引号卡住误判 noTriggerButton（44ms 快速失败）。新增 plainString 剥引号，
+#          open() 第一/二步返回值统一归一化。803 测试通过。
+# 0.1.19+20 修主机设置两步点击第二步 no-menuitem：0.1.17 改快捷键时误删了 !important
+#          临时露出侧栏样式，账号菜单 trigger 在被 display:none !important 隐藏的侧栏里，
+#          WebView 116 上程序化 .click() 不派发到 React，菜单没打开。第一步加回临时样式
+#          （用户不可见），cleanup 消费者已在；第二步回报 menus 数量。803 测试通过。
+# 0.1.20+21 修主机设置打不开总根因（真机 adb CDP 取证）：窄屏下 sidebarCol 带 inert，
+#          inert 子树内 click 不派发到 React；官方「打开侧边栏」按钮在 [data-shell-leading]
+#          里而我们把它 display:none 了。修法：进场景时摘掉 kHideSidebarCss + 暂停
+#          onUrlChange 重复注入，先点抽屉开关解除 inert，再点账号菜单→「设置」→navCell。
+#          失败/退出/close 路径均恢复侧栏隐藏。803 测试通过。
+# 0.2.0+22 系统权限页（通知/文件/后台保持/防被杀，三态绿橙红）+ 系统默认文件选择器
+#          + 前台服务框架（静默通知）+ 设置页底部应用名/版本号小字；零新依赖。
+# 0.2.1+23 修文件上传「没有应用可执行此操作」：官方 acceptTypes 空串致 ACTION_GET_CONTENT
+#          无应用处理；Dart(firstWhere)/原生(safeMime) 双重 mime 兜底 */*，改
+#          ACTION_OPEN_DOCUMENT 直接启动（不用 createChooser），Manifest <queries> 补
+#          OPEN_DOCUMENT/GET_CONTENT；NO_APP/PICK_FAILED 错误落 diag。805 测试
+# 0.2.2+24 两处小修改：① 置顶会话立刻排到最前（_pinned Set 改有序 List，
+#          _sort 置顶优先，照官方 pinnedSessionIds 有序数组语义）；
+#          ② 返回退桌面弹底部确认（退出应用？/取消·退出，PopScope canPop 始终 false）。
+#          806 测试通过。
+# 0.2.3+25 修会话标题只显示 session-：官方标题由 LLM 异步生成、客户端本地
+#          projections.apply，Host 不重推 api-session/added，原生侧栏拿不到。
+#          每 2s 从官方侧栏 DOM [data-row-key^=session:] 抓标题，经 dshrSettingsChannel
+#          postMessage 回 Dart 回填 _titleOverrides。808 测试通过。
+# 0.2.4+26 后台保活 + 真通知：照抄 dsh-go 通知体系（原生 ChatNotifier/NotifyPlugin +
+#          Dart alert_tracker/投递决策/设置页 5 类开关）；后台落沿回读 turn/end reason
+#          弹系统通知（完成/失败/停下/审批/提问），锁屏脱敏 + 点击跳会话（token 防伪造），
+#          通知开启自动启前台服务。841 测试通过。
+version: 0.2.4+26
+
+environment:
+  sdk: ^3.14.0
+
+# Dependencies specify other packages that your package needs in order to work.
+#
+# To automatically upgrade your package dependencies to the latest versions
+# consider running `flutter pub upgrade --major-versions`. Alternatively,
+# dependencies can be manually updated by changing the version numbers below to
+# the latest versions available on pub.dev. To see which dependencies have newer
+# versions available, run `flutter pub outdated`.
+dependencies:
+  flutter:
+    sdk: flutter
+  # Flutter 3.50 起 Material 组件拆到独立包（模板 main.dart 与 lib/theme 均直接 import）。
+  material_ui: ^1.1.0
+
+  # The following adds the Cupertino Icons font to your application.
+  # Use with the CupertinoIcons class for iOS style icons.
+  cupertino_icons: ^1.0.8
+
+  # ── 聊天页：WebView 加载远端 dsh web ──────────────────────────────
+  webview_flutter: ^4.14.1
+  webview_flutter_android: ^4.14.1
+
+  # ── 状态管理 ────────────────────────────────────────────────────
+  flutter_riverpod: ^3.5.0
+
+  # ── 主机配置与敏感信息（令牌）安全存储 ────────────────────────────
+  shared_preferences: ^2.5.6
+  flutter_secure_storage: ^11.2.0
+
+  # ── 工具 ────────────────────────────────────────────────────────
+  url_launcher: ^6.3.3
+  # 关于页版本号运行时读取（versionName 由构建期写入 Manifest，天然与 pubspec 一致）。
+  package_info_plus: ^10.2.2
+  path_provider: ^2.1.6
+
+  # ── DSH 协议层（纯 Dart，从 dsh-remote 复制并清理，首版仅 dsh_client）──
+  dsh_client:
+    path: packages/dsh_client
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  # The "flutter_lints" package below contains a set of recommended lints to
+  # encourage good coding practices. The lint set provided by the package is
+  # activated in the `analysis_options.yaml` file located at the root of your
+  # package. See that file for information about deactivating specific lint
+  # rules and activating additional ones.
+  flutter_lints: ^6.0.0
+
+# For information on the generic Dart part of this file, see the
+# following page: https://dart.dev/tools/pub/pubspec
+
+# The following section is specific to Flutter packages.
+flutter:
+
+  # The following line ensures that the Material Icons font is
+  # included with your application, so you can use the icons in the
+  # material_ui package. Use with the ThemeData class's iconsTheme.
+  uses-material-design: true
+
+  # 官方鱼形 logo 与位图图标资源。
+  assets:
+    - assets/branding/

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modify this file to customize your launch splash screen -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- S1：原来这里是 ?android:colorBackground（深色系统 = 黑色），
+         改为固定浅色，与 drawable/launch_background.xml 保持一致。
+         接口 21+ 走这个文件（优先级高于 drawable/），必须一起改。 -->
+    <item android:drawable="@android:color/white" />
+
+    <!-- You can insert your own image assets here -->
+    <!-- <item>
+        <bitmap
+            android:gravity="center"
+            android:src="@mipmap/launch_image" />
+    </item> -->
+</layer-list>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- ═══ Android 12+（API 31+）专用：系统启动画面 ═══════════════════════
+     *
+     * 为什么必须有这个目录（S2 真机「仍然闪黑」的根因）：
+     *
+     * targetSdk ≥ 31 时，Android 12 起系统**强制**用 `android.window.SplashScreen`
+     * 画启动画面，而它的背景不是 `windowBackground`，是
+     * `windowSplashScreenBackground`。AOSP 依据（frameworks/base/libs/WindowManager/
+     * Shell/src/com/android/wm/shell/startingsurface/SplashscreenContentDrawer.java）：
+     *
+     *   attrs.mWindowBgColor = typedArray.getColor(
+     *           R.styleable.Window_windowSplashScreenBackground, Color.TRANSPARENT);
+     *   ...
+     *   if (attrs.mWindowBgColor != 0)      → 直接用这个颜色
+     *   else if (attrs.mWindowBgResId != 0) → 退化成「从 windowBackground 这个
+     *                                          drawable 估色」（Palette 求主色）
+     *   else                                → 用系统默认 splash 色
+     *
+     * 之前没有 values-v31，LaunchTheme 只设了 `windowBackground`，于是
+     * `windowSplashScreenBackground` 继承平台基类 `Theme` 里的 `@color/transparent`
+     * （$ANDROID_SDK/platforms/android-36/data/res/values/themes.xml）。transparent 走
+     * 「估色」分支：SplashscreenContentDrawer 把 drawable 铺到 40×40 位图上再用
+     * Palette 求主色，而 Palette 的默认过滤器会**丢掉纯白**（HSL lightness ≥ 0.95），
+     * 我们的 `launch_background` 整张纯白 → 没有 swatch →
+     * `ComplexDrawableTester.getDominantColor()` 兜底 `return Color.BLACK`。
+     *
+     * 所以 12+ 真机上「系统 splash」这一段是黑的，而它发生在 Activity 窗口出现之前，
+     * S1 改 `windowBackground` 完全管不到 —— 这就是「改完还闪黑」的原因。
+     *
+     * 修法：把 `windowSplashScreenBackground` 显式写成固定浅色，不再走估色分支。
+     * 父主题与 values/ 保持一致（Theme.Light.NoTitleBar），避免系统 chrome 跳变。 -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <!-- 12+ 系统 splash 的背景：纯浅色，不估色、不透明、不跟随深色。 -->
+        <item name="android:windowSplashScreenBackground">@color/launch_window_splash_background</item>
+        <!-- 图标位：透明的空 drawable（见 drawable/launch_icon_none.xml）。
+             不显式设置的话系统会退回去拿 launcher 自适应图标来画。 -->
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/launch_icon_none</item>
+        <!-- 系统 splash 退场后、Flutter 首帧前的窗口底色：同一块浅色。
+             用纯色而不是 layer-list，估色分支也不会再出岔子。 -->
+        <item name="android:windowBackground">@color/launch_window_background</item>
+        <item name="android:colorBackground">@color/launch_window_background</item>
+    </style>
+
+    <!-- 进程启动后、Flutter UI 初始化期间的窗口主题（Manifest 的 NormalTheme 指向它）。
+         12+ 同样补上 windowBackground 的固定浅色。正常情况下 windowSplashScreen* 只被
+         系统从 LaunchTheme 读取，这里不重复声明，避免两套主题语义分叉。 -->
+    <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">@color/launch_window_background</item>
+        <item name="android:colorBackground">@color/launch_window_background</item>
+    </style>
+</resources>

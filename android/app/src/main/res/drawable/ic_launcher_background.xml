@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Official brand background. icon_256.png corners are fully transparent and its
+     dominant opaque pixel is #FBFBFB (white), so the icon reads as a white field
+     with a #2D3139 ink mark. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#FBFBFB" />
+</shape>
